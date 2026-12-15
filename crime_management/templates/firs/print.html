@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ fir.fir_number }} · Printable FIR{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 no-print"><a href="{{ url_for('main.firs') }}">← FIR records</a><button class="btn btn-primary" onclick="window.print()">Print this FIR</button></div>
+<article class="panel print-sheet">
+  <div class="text-center border-bottom pb-3 mb-4"><div class="eyebrow">POLICE DEPARTMENT</div><h1 class="h3 mt-2">First Information Report</h1><strong>{{ fir.fir_number }}</strong></div>
+  <dl class="detail-grid"><dt>Registration date</dt><dd>{{ fir.registered_at.strftime('%d %B %Y, %H:%M') }}</dd><dt>Police station</dt><dd>{{ fir.station.name }} ({{ fir.station.code }})</dd><dt>Complainant</dt><dd>{{ fir.complainant_name }}</dd><dt>Contact</dt><dd>{{ fir.complainant_contact or 'Not provided' }}</dd><dt>Incident location</dt><dd>{{ fir.incident_location }}</dd><dt>Related crime</dt><dd>{{ fir.crime.crime_number if fir.crime else 'Not linked' }}</dd><dt>Description</dt><dd class="preserve-lines">{{ fir.description }}</dd><dt>Registered by</dt><dd>{{ fir.officer.full_name }}</dd></dl>
+  <div class="row mt-5 pt-4"><div class="col-6">_________________________<br>Complainant signature</div><div class="col-6 text-end">_________________________<br>Receiving officer</div></div>
+</article>
+{% endblock %}

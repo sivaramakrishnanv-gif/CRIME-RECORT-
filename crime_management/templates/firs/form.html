@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Update FIR' if fir else 'Register FIR' }} · CRMS{% endblock %}
+{% block content %}
+<div class="mb-4"><a href="{{ url_for('main.firs') }}" class="text-decoration-none">← FIR records</a><div class="eyebrow mt-3">FIRST INFORMATION REPORT</div><h1 class="page-title">{{ 'Update ' + fir.fir_number if fir else 'Register an FIR' }}</h1></div>
+<form method="post" class="panel form-panel"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><div class="row g-3">
+  <div class="col-md-6"><label class="form-label">Complainant name *</label><input class="form-control" name="complainant_name" maxlength="160" value="{{ fir.complainant_name if fir else '' }}" required></div><div class="col-md-6"><label class="form-label">Complainant contact</label><input class="form-control" name="complainant_contact" maxlength="80" value="{{ fir.complainant_contact if fir else '' }}"></div>
+  <div class="col-md-6"><label class="form-label">Incident location *</label><input class="form-control" name="incident_location" maxlength="300" value="{{ fir.incident_location if fir else '' }}" required></div>
+  {% if current_user.role == 'admin' or not current_user.station_id %}<div class="col-md-6"><label class="form-label">Police station *</label><select class="form-select" name="station_id" required><option value="">Choose station</option>{% for station in stations %}<option value="{{ station.id }}" {% if fir and fir.station_id == station.id %}selected{% endif %}>{{ station.name }} ({{ station.code }})</option>{% endfor %}</select></div>{% endif %}
+  <div class="col-md-6"><label class="form-label">Related crime record</label><select class="form-select" name="crime_id"><option value="">Not linked yet</option>{% for crime in crimes %}<option value="{{ crime.id }}" {% if fir and fir.crime_id == crime.id %}selected{% endif %}>{{ crime.crime_number }} · {{ crime.title }}</option>{% endfor %}</select></div>
+  <div class="col-12"><label class="form-label">Complaint / incident description *</label><textarea class="form-control" name="description" rows="5" required>{{ fir.description if fir else '' }}</textarea></div>
+ </div><div class="mt-4"><button class="btn btn-primary">{{ 'Save changes' if fir else 'Register FIR' }}</button><a href="{{ url_for('main.firs') }}" class="btn btn-light ms-2">Cancel</a></div></form>
+{% endblock %}

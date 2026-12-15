@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Crime Record Management System{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+</head>
+<body>
+{% if current_user.is_authenticated %}
+<nav class="navbar navbar-expand-lg navbar-dark bg-navy">
+  <div class="container-fluid px-lg-4">
+    <a class="navbar-brand fw-semibold" href="{{ url_for('main.dashboard') }}">CRMS <span class="brand-sub">Crime Records</span></a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('main.crimes') }}">Crime Records</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('main.firs') }}">FIRs</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('main.people') }}">People</a></li>
+        {% if current_user.role == 'admin' %}
+        <li class="nav-item dropdown"><a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Administration</a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="{{ url_for('main.users') }}">Users</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('main.stations') }}">Police stations</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('main.reports') }}">Reports</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('main.activity') }}">Activity log</a></li>
+          </ul>
+        </li>
+        {% endif %}
+      </ul>
+      <div class="d-flex align-items-center gap-3 text-white">
+        <span class="small">{{ current_user.full_name }} <span class="role-pill">{{ current_user.role.replace('_', ' ') }}</span></span>
+        <form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-outline-light">Sign out</button></form>
+      </div>
+    </div>
+  </div>
+</nav>
+{% endif %}
+<main class="container-fluid px-lg-4 py-4">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">{{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>
+    {% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="container-fluid px-lg-4 py-3 text-muted small border-top">Restricted system · Handle personal and case information according to department policy.</footer>
+{% if current_user.is_authenticated %}
+<aside class="smart-chat" id="smartChat" aria-label="CRMS SmartChat">
+  <button class="smart-chat-launch" id="smartChatLaunch" type="button" aria-controls="smartChatPanel" aria-expanded="false">
+    <span class="chat-pulse"></span>
+    <span>SmartChat</span>
+  </button>
+  <section class="smart-chat-panel" id="smartChatPanel" hidden>
+    <header class="smart-chat-header">
+      <div><span class="chat-status-dot"></span><strong>CRMS SmartChat</strong><div class="chat-role">{{ current_user.role.replace('_', ' ') }}</div></div>
+      <button type="button" id="smartChatClose" aria-label="Close SmartChat">&times;</button>
+    </header>
+    <div class="smart-chat-messages" id="smartChatMessages" aria-live="polite">
+      <div class="chat-message chat-message-assistant">Hello! Ask me how to manage a crime, FIR, person, document, or investigation.</div>
+    </div>
+    <div class="smart-chat-suggestions" id="smartChatSuggestions">
+      <button type="button" data-message="How do I create a crime record?">Create crime</button>
+      <button type="button" data-message="How do I register an FIR?">Register FIR</button>
+      <button type="button" data-message="What is my case summary?">Case summary</button>
+    </div>
+    <form class="smart-chat-form" id="smartChatForm">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input id="smartChatInput" name="message" maxlength="500" autocomplete="off" placeholder="Ask SmartChat…" aria-label="Message SmartChat" required>
+      <button type="submit" aria-label="Send message">→</button>
+    </form>
+  </section>
+</aside>
+{% endif %}
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+{% if current_user.is_authenticated %}
+<script>
+(() => {
+  const chat = document.getElementById("smartChat");
+  const launch = document.getElementById("smartChatLaunch");
+  const panel = document.getElementById("smartChatPanel");
+  const close = document.getElementById("smartChatClose");
+  const form = document.getElementById("smartChatForm");
+  const input = document.getElementById("smartChatInput");
+  const messages = document.getElementById("smartChatMessages");
+  const suggestions = document.getElementById("smartChatSuggestions");
+  const csrf = form.querySelector("[name=csrf_token]").value;
+
+  function setOpen(open) {
+    panel.hidden = !open;
+    launch.setAttribute("aria-expanded", String(open));
+    if (open) setTimeout(() => input.focus(), 50);
+  }
+  function addMessage(text, type) {
+    const item = document.createElement("div");
+    item.className = "chat-message chat-message-" + type;
+    item.textContent = text;
+    messages.appendChild(item);
+    messages.scrollTop = messages.scrollHeight;
+  }
+  async function sendMessage(text) {
+    suggestions.hidden = true;
+    addMessage(text, "user");
+    addMessage("Thinking…", "assistant pending");
+    try {
+      const response = await fetch("{{ url_for('main.smart_chat') }}", {
+        method: "POST",
+        headers: {"Content-Type": "application/json", "X-CSRFToken": csrf},
+        body: JSON.stringify({message: text})
+      });
+      const data = await response.json();
+      const pending = messages.querySelector(".pending");
+      if (pending) pending.remove();
+      addMessage(data.reply || "I could not answer that right now.", "assistant");
+    } catch (_) {
+      const pending = messages.querySelector(".pending");
+      if (pending) pending.remove();
+      addMessage("The chat is temporarily unavailable. Please try again.", "assistant");
+    }
+  }
+  launch.addEventListener("click", () => setOpen(panel.hidden));
+  close.addEventListener("click", () => setOpen(false));
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = "";
+    sendMessage(text);
+  });
+  suggestions.addEventListener("click", event => {
+    const button = event.target.closest("[data-message]");
+    if (button) sendMessage(button.dataset.message);
+  });
+})();
+</script>
+{% endif %}
+</body>
+</html>

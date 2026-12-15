@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · CRMS{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-3">
+  <div><div class="eyebrow">{% if current_user.role == 'admin' %}SYSTEM OVERVIEW{% elif current_user.role == 'investigation_officer' %}INVESTIGATION DESK{% else %}POLICE WORKSPACE{% endif %}</div><h1 class="page-title">Welcome, {{ current_user.full_name.split(' ')[0] }}</h1><p class="text-secondary mb-0">{% if current_user.role == 'admin' %}Monitor department records and system activity.{% elif current_user.role == 'investigation_officer' %}Review and update cases assigned to you.{% else %}Manage your records and registered complaints.{% endif %}</p></div>
+  <div class="d-flex gap-2">
+    {% if current_user.role in ('admin', 'police_officer') %}
+    <a class="btn btn-outline-primary" href="{{ url_for('main.fir_new') }}">Register FIR</a>
+    {% endif %}
+    {% if current_user.role in ('admin', 'police_officer') %}
+    <a class="btn btn-primary" href="{{ url_for('main.crime_new') }}">+ New crime record</a>
+    {% else %}
+    <a class="btn btn-primary" href="{{ url_for('main.crimes') }}">Open assigned cases</a>
+    {% endif %}
+  </div>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3"><div class="stat-card"><span>Accessible records</span><strong>{{ crime_count }}</strong><small>Crime records</small></div></div>
+  <div class="col-6 col-xl-3"><div class="stat-card"><span>Active cases</span><strong>{{ open_count }}</strong><small>Open or under investigation</small></div></div>
+  <div class="col-6 col-xl-3"><div class="stat-card"><span>FIRs</span><strong>{{ fir_count }}</strong><small>Registered reports</small></div></div>
+  <div class="col-6 col-xl-3"><div class="stat-card"><span>People</span><strong>{{ people_count }}</strong><small>Reference records</small></div></div>
+</div>
+<section class="panel">
+  <div class="panel-heading"><div><h2 class="h5 mb-1">Recent crime records</h2><p class="text-secondary small mb-0">Only records permitted for your role are shown.</p></div><a href="{{ url_for('main.crimes') }}">View all →</a></div>
+  {% if recent %}<div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Crime ID</th><th>Title</th><th>Category</th><th>Station</th><th>Status</th></tr></thead><tbody>
+  {% for crime in recent %}<tr><td><a class="fw-semibold" href="{{ url_for('main.crime_detail', crime_id=crime.id) }}">{{ crime.crime_number }}</a></td><td>{{ crime.title }}</td><td>{{ crime.category }}</td><td>{{ crime.station.name }}</td><td><span class="status status-{{ crime.status }}">{{ crime.status.replace('_', ' ') }}</span></td></tr>{% endfor %}
+  </tbody></table></div>{% else %}<div class="empty-state">No crime records are available in your assigned view yet.</div>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Update' if crime else 'Register' }} crime · CRMS{% endblock %}
+{% block content %}
+<div class="mb-4"><a href="{{ url_for('main.crimes') }}" class="text-decoration-none">← Crime records</a><div class="eyebrow mt-3">CASE MANAGEMENT</div><h1 class="page-title">{{ 'Update crime record' if crime else 'Register a crime' }}</h1></div>
+<form method="post" class="panel form-panel"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="row g-3">
+    <div class="col-md-8"><label class="form-label">Crime title *</label><input class="form-control" name="title" maxlength="200" value="{{ crime.title if crime else request.form.get('title','') }}" required></div>
+    <div class="col-md-4"><label class="form-label">Category *</label><input class="form-control" name="category" maxlength="100" placeholder="e.g. Theft" value="{{ crime.category if crime else request.form.get('category','') }}" required></div>
+    <div class="col-md-6"><label class="form-label">Incident date and time *</label><input class="form-control" name="occurred_at" type="datetime-local" value="{{ crime.occurred_at.strftime('%Y-%m-%dT%H:%M') if crime else request.form.get('occurred_at','') }}" required></div>
+    <div class="col-md-6"><label class="form-label">Incident location *</label><input class="form-control" name="location" maxlength="300" value="{{ crime.location if crime else request.form.get('location','') }}" required></div>
+    {% if current_user.role == 'admin' or not current_user.station_id %}<div class="col-md-6"><label class="form-label">Police station *</label><select class="form-select" name="station_id" required><option value="">Select station</option>{% for station in stations %}<option value="{{ station.id }}" {% if crime and crime.station_id == station.id or request.form.get('station_id')|int == station.id %}selected{% endif %}>{{ station.name }} ({{ station.code }})</option>{% endfor %}</select></div>{% elif crime %}<div class="col-md-6"><label class="form-label">Police station</label><input class="form-control" value="{{ crime.station.name }}" disabled></div>{% endif %}
+    {% if current_user.role in ('admin','investigation_officer') or not crime %}<div class="col-md-6"><label class="form-label">Investigating officer</label><select class="form-select" name="investigator_id"><option value="">Unassigned</option>{% for officer in investigators %}<option value="{{ officer.id }}" {% if crime and crime.investigator_id == officer.id %}selected{% endif %}>{{ officer.full_name }} · {{ officer.role.replace('_',' ') }}</option>{% endfor %}</select></div>{% endif %}
+    {% if crime %}<div class="col-md-6"><label class="form-label">Case status</label><select class="form-select" name="status">{% for status in ('open','under_investigation','closed','archived') %}<option value="{{ status }}" {% if crime.status == status %}selected{% endif %}>{{ status.replace('_',' ')|title }}</option>{% endfor %}</select></div>{% endif %}
+    <div class="col-12"><label class="form-label">Crime description *</label><textarea class="form-control" name="description" rows="5" required>{{ crime.description if crime else request.form.get('description','') }}</textarea></div>
+  </div>
+  <div class="d-flex gap-2 mt-4"><button class="btn btn-primary">{{ 'Save changes' if crime else 'Create crime record' }}</button><a class="btn btn-light" href="{{ url_for('main.crimes') }}">Cancel</a></div>
+</form>
+{% endblock %}

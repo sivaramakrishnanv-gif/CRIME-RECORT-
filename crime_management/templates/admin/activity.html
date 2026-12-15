@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Activity log · CRMS{% endblock %}
+{% block content %}
+<div class="mb-4"><div class="eyebrow">ADMINISTRATION</div><h1 class="page-title">System activity</h1><p class="text-secondary">Latest 300 recorded actions.</p></div>
+<section class="panel"><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Time</th><th>User</th><th>Action</th><th>Record type</th><th>Record reference</th></tr></thead><tbody>{% for log in logs %}<tr><td>{{ log.created_at.strftime('%d %b %Y %H:%M:%S') }}</td><td>{{ log.user.full_name if log.user else 'System / unavailable' }}</td><td>{{ log.action }}</td><td>{{ log.entity_type }}</td><td>{{ log.entity_id or '—' }}</td></tr>{% else %}<tr><td colspan="5">No activity recorded.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

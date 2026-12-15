@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit person' if person else 'Add person' }} · CRMS{% endblock %}
+{% block content %}
+<div class="mb-4"><a href="{{ url_for('main.people') }}" class="text-decoration-none">← People</a><div class="eyebrow mt-3">PERSON RECORDS</div><h1 class="page-title">{{ 'Edit person record' if person else 'Add a person' }}</h1></div>
+<form method="post" enctype="multipart/form-data" class="panel form-panel"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><div class="row g-3">
+  <div class="col-md-6"><label class="form-label">Full name *</label><input class="form-control" name="full_name" maxlength="160" value="{{ person.full_name if person else '' }}" required></div><div class="col-md-3"><label class="form-label">Date of birth</label><input class="form-control" name="date_of_birth" type="date" value="{{ person.date_of_birth.isoformat() if person and person.date_of_birth else '' }}"></div><div class="col-md-3"><label class="form-label">Gender</label><input class="form-control" name="gender" maxlength="40" value="{{ person.gender if person else '' }}"></div>
+  <div class="col-md-6"><label class="form-label">Contact</label><input class="form-control" name="contact" maxlength="80" value="{{ person.contact if person else '' }}"></div><div class="col-md-6"><label class="form-label">Known aliases</label><input class="form-control" name="aliases" maxlength="500" value="{{ person.aliases if person else '' }}"></div>
+  <div class="col-12"><label class="form-label">Address</label><textarea class="form-control" name="address" rows="3">{{ person.address if person else '' }}</textarea></div>
+  <div class="col-md-6"><label class="form-label">Photograph</label><input class="form-control" name="photo" type="file" accept=".jpg,.jpeg,.png"><div class="form-text">PNG or JPEG, up to 10 MB. Leave blank to keep the current photograph.</div></div>
+ </div><p class="small text-muted mt-3">Do not record someone as guilty based solely on an allegation. Record the person's role in a case separately.</p><button class="btn btn-primary">{{ 'Save changes' if person else 'Save person' }}</button><a href="{{ url_for('main.people') }}" class="btn btn-light ms-2">Cancel</a></form>
+{% endblock %}

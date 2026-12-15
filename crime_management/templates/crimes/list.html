@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Crime records · CRMS{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4"><div><div class="eyebrow">CASE MANAGEMENT</div><h1 class="page-title">Crime records</h1></div><a class="btn btn-primary" href="{{ url_for('main.crime_new') }}">+ Register crime</a></div>
+<section class="panel">
+  <form class="row g-2 mb-3" method="get"><div class="col-sm-8 col-md-5"><input class="form-control" name="q" value="{{ search }}" placeholder="Search ID, title, category or location"></div><div class="col-auto"><button class="btn btn-outline-primary">Search</button></div>{% if search %}<div class="col-auto"><a class="btn btn-light" href="{{ url_for('main.crimes') }}">Clear</a></div>{% endif %}</form>
+  {% if records %}<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Crime ID</th><th>Title</th><th>Category</th><th>Date</th><th>Station</th><th>Investigator</th><th>Status</th></tr></thead><tbody>
+  {% for crime in records %}<tr><td><a class="fw-semibold" href="{{ url_for('main.crime_detail', crime_id=crime.id) }}">{{ crime.crime_number }}</a></td><td>{{ crime.title }}</td><td>{{ crime.category }}</td><td>{{ crime.occurred_at.strftime('%d %b %Y') }}</td><td>{{ crime.station.name }}</td><td>{{ crime.investigator.full_name if crime.investigator else 'Unassigned' }}</td><td><span class="status status-{{ crime.status }}">{{ crime.status.replace('_', ' ') }}</span></td></tr>{% endfor %}
+  </tbody></table></div>{% else %}<div class="empty-state">No matching records found.</div>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Edit station · CRMS{% endblock %}
+{% block content %}
+<div class="mb-4"><a href="{{ url_for('main.stations') }}" class="text-decoration-none">← Police stations</a><div class="eyebrow mt-3">ADMINISTRATION</div><h1 class="page-title">Edit {{ station.name }}</h1></div>
+<form method="post" class="panel form-panel"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label class="form-label">Station name *</label><input class="form-control mb-3" name="name" value="{{ station.name }}" required>
+  <label class="form-label">Station code *</label><input class="form-control mb-3" name="code" value="{{ station.code }}" required>
+  <label class="form-label">Phone</label><input class="form-control mb-3" name="phone" value="{{ station.phone or '' }}">
+  <label class="form-label">Address *</label><textarea class="form-control mb-3" name="address" rows="3" required>{{ station.address }}</textarea>
+  <button class="btn btn-primary">Save changes</button><a href="{{ url_for('main.stations') }}" class="btn btn-light ms-2">Cancel</a>
+</form>
+{% endblock %}

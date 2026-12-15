@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Edit user · CRMS{% endblock %}
+{% block content %}
+<div class="mb-4"><a href="{{ url_for('main.users') }}" class="text-decoration-none">← Users</a><div class="eyebrow mt-3">ADMINISTRATION</div><h1 class="page-title">Edit {{ user.full_name }}</h1></div>
+<form method="post" class="panel form-panel"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><div class="row g-3">
+  <div class="col-md-6"><label class="form-label">Full name *</label><input class="form-control" name="full_name" value="{{ user.full_name }}" required></div>
+  <div class="col-md-6"><label class="form-label">Username</label><input class="form-control" value="{{ user.username }}" disabled></div>
+  <div class="col-md-6"><label class="form-label">Email</label><input class="form-control" name="email" type="email" value="{{ user.email or '' }}"></div>
+  <div class="col-md-6"><label class="form-label">Badge number</label><input class="form-control" name="badge_number" value="{{ user.badge_number or '' }}"></div>
+  <div class="col-md-6"><label class="form-label">Role *</label><select class="form-select" name="role" required>{% for role in roles %}<option value="{{ role }}" {% if user.role == role %}selected{% endif %}>{{ role.replace('_',' ')|title }}</option>{% endfor %}</select></div>
+  <div class="col-md-6"><label class="form-label">Station</label><select class="form-select" name="station_id"><option value="">None</option>{% for station in stations %}<option value="{{ station.id }}" {% if user.station_id == station.id %}selected{% endif %}>{{ station.name }}</option>{% endfor %}</select></div>
+  <div class="col-12"><label class="form-label">Set new password</label><input class="form-control" name="password" type="password" minlength="12" autocomplete="new-password"><div class="form-text">Leave blank to keep the current password. If set, use at least 12 characters.</div></div>
+</div><div class="mt-4"><button class="btn btn-primary">Save changes</button><a href="{{ url_for('main.users') }}" class="btn btn-light ms-2">Cancel</a></div></form>
+{% endblock %}
